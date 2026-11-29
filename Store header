@@ -1,0 +1,491 @@
+<!-- Silly's Lab · Mecha Lab theme (site-wide)
+     Paste ALL of this into: Payhip → Store style → Advanced → Header code.
+     It restyles Payhip's own pages (home, collections, products, cart), so new products you upload get the look automatically. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--sl-accent:#E3262E;--sl-signal:#F2C230;--sl-ink:#0E0F10;--sl-paper:#F6F6F4;--sl-card:#FBFBFA;--sl-bg:#E6E7E4;--sl-muted:#5E6266;--sl-body:#4C5054;--sl-line:#D3D5D2;--sl-edge:#C9CBC7}
+
+/* ---------- page + frame ---------- */
+html body{background:var(--sl-bg)!important;color:var(--sl-ink)}
+html{scroll-behavior:smooth}
+#header .header-outer{display:none!important}            /* Payhip's own header bar; our HUD header replaces it (cart/search drawers stay alive) */
+body>.section-wrapper[data-section-key="footer"]{display:none!important} /* Payhip footer; our footer replaces it */
+.sl-shell{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+/* full-bleed: no outer box; class name kept because the high-specificity rules below hang off it */
+.sl-frame{background:var(--sl-paper);overflow:clip}
+html body .sl-frame .section-wrapper{padding-top:0!important;min-height:0!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+html body .sl-frame .section-background{background:var(--sl-paper)!important}
+html body .sl-frame .section-contents-wrapper{max-width:none!important;padding:36px clamp(18px,3vw,32px) 44px!important}
+html body .sl-frame .section-wrapper+.section-wrapper{border-top:1px solid var(--sl-line)}
+html body .sl-frame :is(h1,h2,h3,h4,p,li,label,.richtext){color:var(--sl-ink)}
+/* custom HTML blocks: full-bleed inside the frame, and Payhip's colour schemes may not recolour them */
+html body .sl-frame .section-wrapper:has(.sl-blk) .section-contents-wrapper{padding:0!important}
+html body .sl-frame .section-wrapper:has(.sl-blk)+.section-wrapper:has(.sl-blk){border-top:0}
+.section-contents:has(.sl-blk)>.heading-text-main{display:none!important}
+html body .sl-blk.sl-blk.sl-blk :is(h1,h2,h3,h4,p,li,a){color:inherit}
+html body .sl-blk{color:var(--sl-ink);text-align:left;font-family:Inter,system-ui,sans-serif}
+.sl-blk a:hover{color:var(--sl-accent)}
+
+/* ---------- shared HUD bits ---------- */
+.sl-stripes{background-image:repeating-linear-gradient(-45deg,#E4E5E2 0 22px,transparent 22px 44px)}
+.sl-ph{background-color:#ECEDEA;background-image:linear-gradient(#DFE0DD 1px,transparent 1px),linear-gradient(90deg,#DFE0DD 1px,transparent 1px);background-size:24px 24px}
+.sl-ghost{color:transparent!important;-webkit-text-stroke:1.5px #D2D4D0}
+.sl-bk{position:absolute;width:14px;height:14px;border:0 solid var(--sl-ink);z-index:3;pointer-events:none}
+.sl-bk-lg{width:26px;height:26px}
+.sl-tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.sl-tr{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px}
+.sl-bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px}
+.sl-brr{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+.sl-toc a{text-decoration:none;color:var(--sl-body)!important;display:flex;gap:12px;padding:8px 0;border-top:1px solid #E0E1DE}
+.sl-toc a:hover{color:var(--sl-accent)!important}
+.sl-sec{scroll-margin-top:110px}
+.sl-tocwrap{top:96px!important}  /* below the fixed header (its collapsed height is ~70px) */
+@media (max-width:860px){.sl-tocwrap{display:none}}
+
+/* ---------- HUD header (built by the script below) ---------- */
+/* header is fixed over a reserved slot of constant height, so collapsing it never shifts the page (that shift caused the scroll "stuck" loop) */
+.sl-hdr-slot{position:relative}
+.sl-hdr{position:fixed;top:0;left:0;right:0;z-index:50;overflow:clip;background:var(--sl-paper);border-bottom:1px solid var(--sl-line);padding:12px clamp(18px,3vw,32px)}
+.sl-hdr-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;font:500 11px 'JetBrains Mono',monospace;color:var(--sl-muted);letter-spacing:.12em}
+.sl-hdr-top>a{color:var(--sl-muted)!important;text-decoration:none}
+.sl-hdr-acts{display:flex;gap:6px;align-items:center}
+.sl-hdr-acts a,.sl-hdr-acts button{font-family:Michroma,sans-serif;font-size:10px;letter-spacing:.1em;cursor:pointer;text-decoration:none}
+.sl-hdr-acts .sl-dc{padding:12px 14px;border:1px solid var(--sl-ink);color:var(--sl-ink)!important;background:none}
+.sl-hdr-acts .sl-dc:hover{background:var(--sl-ink);color:var(--sl-paper)!important}
+.sl-hdr-acts .sl-ico{width:42px;height:42px;border:1px solid var(--sl-ink);background:none;color:var(--sl-ink);display:flex;align-items:center;justify-content:center;padding:0}
+.sl-hdr-acts .sl-ico:hover{background:var(--sl-ink);color:var(--sl-paper)}
+.sl-hdr-acts .sl-cart{min-width:44px;height:42px;border:0;background:var(--sl-accent);color:#fff;padding:0 12px;font-size:11px}
+.sl-hdr :focus-visible{outline:2px solid var(--sl-accent);outline-offset:3px}
+/* animated logo menu (from the design) */
+.snav{position:relative;height:220px;transition:height .25s cubic-bezier(.6,0,.4,1);display:flex;align-items:center;justify-content:center}
+.stage{position:relative;width:160px;height:138.73px}
+.slogo{position:absolute;inset:0;z-index:1;background:none;border:0;padding:0;margin:0;cursor:pointer;display:block;color:#0E0F10}
+.slogo svg{display:block;overflow:visible;shape-rendering:geometricPrecision}
+.shint{position:absolute;left:50%;top:100%;margin-top:16px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#5E6266;transition:opacity .15s ease .4s}
+.slogo:focus-visible{outline:2px solid #E3262E;outline-offset:6px}
+.spiece{opacity:1;transition:opacity 0s linear .2s}
+.cbar{transform:translateX(0);transition:transform .09s cubic-bezier(.3,.55,.6,1) .33s}
+.cblade{transform:translateY(0);transition:transform .13s cubic-bezier(.6,0,.4,1) .2s}
+.ctrim{transform:translateX(520px);transition:transform .13s cubic-bezier(.6,0,.4,1) .2s}
+.snav:has(.stage:hover) .cbar,.snav:has(:focus-visible) .cbar,.snav.open .cbar{transform:translateX(-200px);transition:transform .08s cubic-bezier(.5,0,1,.7) 0s}
+.snav:has(.stage:hover) .cblade,.snav:has(:focus-visible) .cblade,.snav.open .cblade{transform:translateY(366.3px);transition:transform .13s cubic-bezier(.3,.55,.6,1) .08s}
+.snav:has(.stage:hover) .ctrim,.snav:has(:focus-visible) .ctrim,.snav.open .ctrim{transform:translateX(0);transition:transform .13s cubic-bezier(.3,.55,.6,1) .08s}
+.snav:has(.stage:hover) .spiece,.snav:has(:focus-visible) .spiece,.snav.open .spiece{opacity:0;transition:opacity 0s linear .21s}
+.snav:has(.stage:hover) .shint,.snav:has(:focus-visible) .shint,.snav.open .shint{opacity:0;transition-delay:0s}
+.srow{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;transform:translateY(0);transition:transform .25s cubic-bezier(.6,0,.4,1)}
+.snav.scrolled{height:0}
+.snav.scrolled .srow{transform:translateY(-71.3px)}
+.snav.scrolled .slogo,.snav.scrolled .shint{pointer-events:none}
+.snav.open .srow::before,.snav:has(.stage:hover) .srow::before{content:'';position:absolute;left:-90px;right:-90px;top:70px;height:95px;pointer-events:auto}
+.snav.scrolled .srow::before{top:90px;height:55px}
+.sl{--k:-22.5deg}.sr{--k:44deg}
+.n1 .fill,.n3 .fill{border-radius:3.5px 0 0 3.5px}.n2 .fill,.n4 .fill{border-radius:0 3.5px 3.5px 0}
+.nb{position:absolute;left:0;top:119.7px;transform:translate(-50%,-50%);display:block;text-decoration:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0s linear .2s,visibility 0s linear .2s,transform .14s cubic-bezier(.6,0,.4,1) 0s}
+.n1{left:-67px}.n2{left:34px}.n3{left:143px}.n4{left:234px}
+.snav:has(.stage:hover) .nb,.snav:has(:focus-visible) .nb,.snav.open .nb{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 0s linear .21s,visibility 0s linear .21s}
+.fly{display:block;position:relative;transition:transform .2s cubic-bezier(.6,0,.4,1) 0s,width .2s cubic-bezier(.6,0,.4,1) 0s,height .2s cubic-bezier(.6,0,.4,1) 0s}
+.n1 .fly{transform:translateX(88.9px);width:32.25px;height:38.06px}
+.n2 .fly{transform:translateX(19.2px);width:32.25px;height:38.06px}
+.n3 .fly{transform:translateX(-35.05px);width:20.5px;height:38.06px}
+.n4 .fly{transform:translateX(-106.55px);width:20.5px;height:38.06px}
+.snav:has(.stage:hover) .fly,.snav:has(:focus-visible) .fly,.snav.open .fly{transform:translateX(0);width:84px;height:40px;transition:transform .2s cubic-bezier(.2,.9,.25,1.04) .21s,width .2s cubic-bezier(.2,.9,.25,1.04) .21s,height .2s cubic-bezier(.2,.9,.25,1.04) .21s}
+.snav:has(.stage:hover) .n2 .fly,.snav:has(:focus-visible) .n2 .fly,.snav.open .n2 .fly{width:106px}
+.snav:has(.stage:hover) .n3 .fly,.snav:has(:focus-visible) .n3 .fly,.snav.open .n3 .fly{width:100px}
+.snav:has(.stage:hover) .n4 .fly,.snav:has(:focus-visible) .n4 .fly,.snav.open .n4 .fly{width:70px}
+.sq{position:absolute;inset:0;transform:skewX(0deg);transition:transform .06s linear 0s}
+.snav:has(.stage:hover) .sq,.snav:has(:focus-visible) .sq,.snav.open .sq{transform:skewX(20deg);transition:transform .22s cubic-bezier(.3,1.45,.5,1) .42s}
+.fill{position:absolute;inset:0;background:#0E0F10;border-radius:3.5px;box-shadow:inset 0 0 0 1px #0E0F10;transform:skewX(var(--k));transition:transform .1s cubic-bezier(.7,0,.2,1) 0s,background .1s ease 0s,border-radius .1s ease 0s}
+.snav:has(.stage:hover) .fill,.snav:has(:focus-visible) .fill,.snav.open .fill{transform:skewX(-20deg);background:#F6F6F4;border-radius:0;box-shadow:inset 0 0 0 1px #C9CBC7;transition:transform .2s cubic-bezier(.2,.9,.25,1.04) .21s,background .12s cubic-bezier(.4,0,.2,1) .28s,border-radius .15s ease .23s,box-shadow .15s ease .3s}
+.lbl{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;padding:0 4px;box-sizing:border-box;white-space:nowrap;opacity:0;transition:opacity .06s ease 0s}
+.nm{font-family:Michroma,sans-serif;font-weight:400;font-size:10px;letter-spacing:.1em;line-height:1;text-transform:uppercase;color:#0E0F10;transition:color .07s linear}
+.snav:has(.stage:hover) .lbl,.snav:has(:focus-visible) .lbl,.snav.open .lbl{opacity:1;transition:opacity .1s ease .34s}
+.fill::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#0E0F10;opacity:0;transition:opacity .09s linear}
+.snav .nb:hover .fill::before,.snav .nb:focus-visible .fill::before{opacity:1;transition:opacity .05s linear}
+.nb:hover .nm,.nb:focus-visible .nm{color:#FF3D45}
+.nb:focus-visible{outline:none}
+@media (max-width:760px){.snav,.snav.scrolled{height:auto;min-height:220px}.srow,.snav.scrolled .srow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:auto;top:50%;transform:translateY(-50%)}.nb{position:static;transform:none!important;margin:0}.fly,.n1 .fly,.n2 .fly,.n3 .fly,.n4 .fly{transform:none;width:150px;height:48px}.sl-hdr-top>a{display:none}.snav.scrolled:not(.tapped){display:none}}
+@media (prefers-reduced-motion:reduce){.sq,.spiece,.cbar,.cblade,.ctrim,.nb,.fly,.lbl,.shint,.snav,.srow{transition:none!important}}
+
+/* ---------- HUD footer ---------- */
+.sl-ftr{border-top:1px solid var(--sl-line);position:relative;overflow:hidden;padding:32px clamp(18px,3vw,32px)}
+.sl-ftr-in{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
+.sl-ftr-t{font-family:Michroma,sans-serif;font-size:22px;letter-spacing:.04em}
+.sl-ftr-s{font-size:14px;color:var(--sl-body)}
+.sl-ftr-l{display:flex;flex-wrap:wrap;gap:6px}
+.sl-ftr-l a{font-family:Michroma,sans-serif;font-size:10px;letter-spacing:.1em;text-decoration:none;padding:16px 20px;border:1px solid var(--sl-ink);background:var(--sl-paper);color:var(--sl-ink)!important}
+.sl-ftr-l a:first-child{background:var(--sl-accent);border-color:var(--sl-accent);color:#fff!important}
+.sl-ftr-l a:hover{background:var(--sl-ink);border-color:var(--sl-ink);color:var(--sl-paper)!important}
+/* stripes tile = exactly one 62px square, shifted one tile per loop, so it never jumps */
+.sl-ftr-bg{position:absolute;top:0;bottom:0;left:-62px;right:0;background-image:linear-gradient(-45deg,#E4E5E2 25%,transparent 25% 50%,#E4E5E2 50% 75%,transparent 75%);background-size:62px 62px;animation:sl-t-slide 3.5s linear infinite}
+
+/* ---------- idle "moving parts" ---------- */
+.sl-hdr-top>a::before{content:'';display:inline-block;width:6px;height:6px;margin:0 8px 1px 0;border-radius:50%;background:var(--sl-accent);box-shadow:0 0 6px var(--sl-accent);animation:sl-t-blink 1.8s steps(1) infinite}
+.sl-hdr-acts .sl-cart{position:relative;overflow:hidden}
+.sl-hdr-acts .sl-cart::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-110%);pointer-events:none;animation:sl-t-sheen 6s ease-in-out infinite}
+/* keyframes use an sl-t- prefix: the homepage blocks have their own, and same-named keyframes override each other */
+@keyframes sl-t-blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes sl-t-sheen{0%,80%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+@keyframes sl-t-slide{to{transform:translateX(62px)}}
+@keyframes sl-t-scanv{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  .sl-hdr-top>a::before,.sl-hdr-acts .sl-cart::after,.sl-ftr-bg,html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::before{animation:none!important}
+  .sl-hdr-acts .sl-cart::after,html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::after,html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::before{display:none}
+  html body .sl-frame.sl-frame.sl-frame .grid-item-contents,html body .sl-frame.sl-frame.sl-frame .grid-item-contents::after,html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-inner img{transition:border-color .2s,box-shadow .2s,opacity .2s!important;transform:none!important}
+}
+
+/* ---------- Payhip product grids (home, collections, related) — live products ---------- */
+html body .sl-frame.sl-frame.sl-frame .grid-list{gap:16px!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+html body .sl-frame.sl-frame.sl-frame .grid-item{position:relative;opacity:1!important;transform:none!important}
+/* the whole card is the link: Payhip's empty <a class="grid-item-link"> stretched over it (needed for cards copied onto the homepage, outside Payhip's own grid CSS) */
+html body .sl-frame.sl-frame.sl-frame .grid-item-link{position:absolute!important;inset:0!important;z-index:4!important;display:block!important;width:auto!important;height:auto!important}
+html body .sl-frame.sl-frame.sl-frame .grid-item-contents{position:relative;border:1px solid var(--sl-edge);background:var(--sl-card);overflow:visible!important;transition:border-color .25s ease,box-shadow .35s ease,transform .35s cubic-bezier(.2,.9,.25,1)}
+/* corner brackets: ::before = ink, ::after = red copy that fades in on hover */
+html body .sl-frame.sl-frame.sl-frame .grid-item-contents::before,html body .sl-frame.sl-frame.sl-frame .grid-item-contents::after{content:'';position:absolute;z-index:3;pointer-events:none;inset:-1px;--bk:var(--sl-ink);
+  background:linear-gradient(var(--bk),var(--bk)) top left/14px 2px,linear-gradient(var(--bk),var(--bk)) top left/2px 14px,linear-gradient(var(--bk),var(--bk)) top right/14px 2px,linear-gradient(var(--bk),var(--bk)) top right/2px 14px,
+  linear-gradient(var(--bk),var(--bk)) bottom left/14px 2px,linear-gradient(var(--bk),var(--bk)) bottom left/2px 14px,linear-gradient(var(--bk),var(--bk)) bottom right/14px 2px,linear-gradient(var(--bk),var(--bk)) bottom right/2px 14px;background-repeat:no-repeat}
+html body .sl-frame.sl-frame.sl-frame .grid-item-contents::after{--bk:var(--sl-accent);opacity:0;transform:scale(1.03);filter:drop-shadow(0 0 4px rgba(227,38,46,.8));transition:opacity .25s ease,transform .3s cubic-bezier(.2,.9,.25,1)}
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer{position:relative;aspect-ratio:4/5;overflow:hidden;background:#ECEDEA}
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-inner,html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-inner img{width:100%;height:100%;object-fit:cover}
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-inner img{transition:transform .6s cubic-bezier(.2,.9,.25,1),filter .35s ease}
+/* light sweep (::after) + looping scan line (::before) over the image, hover only */
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::after,html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none}
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::after{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-110%)}
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-outer::before{background:linear-gradient(transparent 0 calc(100% - 2px),rgba(227,38,46,.55) calc(100% - 2px));opacity:0;transform:translateY(-100%);transition:opacity .25s ease}
+html body .sl-frame.sl-frame.sl-frame .grid-item-meta-wrapper-outer{transition:border-color .25s ease,box-shadow .25s ease}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .grid-item-contents{border-color:var(--sl-accent);transform:translateY(-3px);box-shadow:0 0 0 1px var(--sl-accent),0 0 18px rgba(227,38,46,.35),0 14px 32px -12px rgba(227,38,46,.5)}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .grid-item-contents::after{opacity:1;transform:none}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .grid-item-image-wrapper-inner img{transform:scale(1.045);filter:brightness(1.08) saturate(1.06)}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .grid-item-image-wrapper-outer::after{transform:translateX(110%);transition:transform .75s cubic-bezier(.4,0,.2,1)}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .grid-item-image-wrapper-outer::before{opacity:1;animation:sl-t-scanv 2.2s linear infinite}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .grid-item-meta-wrapper-outer{border-color:var(--sl-accent);box-shadow:0 0 0 1px var(--sl-accent),0 0 12px rgba(227,38,46,.25)}
+html body .sl-frame.sl-frame.sl-frame .grid-item .hover-background{display:none!important}
+html body .sl-frame.sl-frame.sl-frame .grid-item-meta-wrapper-outer{position:absolute!important;left:12px;right:12px;bottom:12px;top:auto!important;z-index:2;height:auto!important;opacity:1!important;transform:none!important;background:var(--sl-paper);border:1px solid var(--sl-ink)}
+html body .sl-frame.sl-frame.sl-frame .grid-item-meta-wrapper-inner{position:static!important;transform:none!important;padding:14px!important;display:flex!important;justify-content:space-between;align-items:flex-end;gap:10px;text-align:left!important;color:var(--sl-ink)!important}
+html body .sl-frame.sl-frame.sl-frame .grid-item .name{margin:0!important;font:700 17px/1.05 'Chakra Petch',sans-serif!important;text-transform:uppercase;color:var(--sl-ink)!important;min-width:0}
+html body .sl-frame.sl-frame.sl-frame .grid-item .name .text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body .sl-frame.sl-frame.sl-frame .grid-item .name::before{content:'UNIT · ' attr(data-sl-unit);display:block;margin-bottom:6px;font:500 10px 'JetBrains Mono',monospace;color:var(--sl-muted);letter-spacing:.08em}
+html body .sl-frame.sl-frame.sl-frame .grid-item .name-price-separator{display:none}
+html body .sl-frame.sl-frame.sl-frame .grid-item .price-details-wrapper-outer{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0!important;flex:0 0 auto;white-space:nowrap;text-align:right}
+html body .sl-frame.sl-frame.sl-frame .grid-item .price-details-wrapper-outer *{white-space:nowrap}
+html body .sl-frame.sl-frame.sl-frame .grid-item .price{font:700 20px 'Chakra Petch',sans-serif!important;color:var(--sl-ink)!important;white-space:nowrap}
+html body .sl-frame.sl-frame.sl-frame .grid-item .price-before-sale{font:400 12px Inter,sans-serif!important;color:#6B6F73!important;text-decoration:line-through}
+html body .sl-frame.sl-frame.sl-frame .grid-item .badge-on-sale{position:absolute;top:-1px;right:0;transform:translateY(-100%);margin:0;border-radius:0!important;font:500 11px 'JetBrains Mono',monospace!important;background:var(--sl-accent)!important;color:#fff!important;padding:4px 8px!important}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item:hover,.grid-item:focus-within) .name{color:var(--sl-accent)!important}
+
+html body .sl-frame.sl-frame.sl-frame .grid-item-meta-wrapper-outer{left:12px!important;right:12px!important;width:auto!important}
+html body .sl-frame.sl-frame.sl-frame .grid-item-meta-wrapper-inner{width:auto!important;max-width:100%!important;flex-wrap:wrap}
+@media (max-width:600px){html body .sl-frame.sl-frame.sl-frame .grid-list{grid-template-columns:1fr!important}}
+
+/* ---------- product status: IN STOCK / ARCHIVED (Payhip marks out-of-stock cards with .badge-out-of-stock) ---------- */
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-inner{position:relative}
+html body .sl-frame.sl-frame.sl-frame .grid-item-image-wrapper-inner::before{content:'● IN STOCK';position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;background:var(--sl-signal);color:var(--sl-ink);font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;padding:4px 8px}
+/* ARCHIVED = "unit offline" HUD: scanline screen over a grey image, a code tab + a dark panel with yellow corner brackets */
+html body .sl-frame.sl-frame.sl-frame .grid-item:has(.badge-out-of-stock) .grid-item-image-wrapper-inner::before{content:'◼ ARCHIVED';background:var(--sl-ink);color:var(--sl-signal)}
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item,.grid-item:hover,.grid-item:focus-within):has(.badge-out-of-stock) .grid-item-image-wrapper-inner img{filter:grayscale(1) brightness(.62) contrast(1.1)!important}
+/* scanline screen (reuses the hover scan layer; on archived cards it's always on) */
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item,.grid-item:hover,.grid-item:focus-within):has(.badge-out-of-stock) .grid-item-image-wrapper-outer::before{opacity:1!important;transform:none!important;z-index:2;
+  background:repeating-linear-gradient(0deg,rgba(14,15,16,.38) 0 1px,transparent 1px 3px),linear-gradient(rgba(14,15,16,.18),rgba(14,15,16,.18));
+  animation:sl-t-scanroll 4s linear infinite!important}
+/* code tab above the panel (reuses the hover light-sweep layer) */
+html body .sl-frame.sl-frame.sl-frame :is(.grid-item,.grid-item:hover,.grid-item:focus-within):has(.badge-out-of-stock) .grid-item-image-wrapper-outer::after{content:'SYS.STATUS // 0x0A · UNIT OFFLINE';inset:auto;left:50%;top:calc(50% - 26px);
+  width:min(84%,300px);transform:translate(-50%,-100%)!important;transition:none!important;z-index:4;
+  background:var(--sl-signal);color:var(--sl-ink);font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:5px 8px;box-sizing:border-box;white-space:nowrap;overflow:hidden}
+/* the panel */
+html body .sl-frame.sl-frame.sl-frame .grid-item:has(.badge-out-of-stock) .grid-item-image-wrapper-inner::after{content:'ARCHIVED_';position:absolute;left:50%;top:50%;z-index:3;pointer-events:none;
+  width:min(84%,300px);height:52px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;transform:translate(-50%,-50%);
+  font:400 19px Michroma,sans-serif;letter-spacing:.14em;color:#F6F6F4;--bk:var(--sl-signal);
+  background:linear-gradient(var(--bk),var(--bk)) top left/12px 2px,linear-gradient(var(--bk),var(--bk)) top left/2px 12px,linear-gradient(var(--bk),var(--bk)) top right/12px 2px,linear-gradient(var(--bk),var(--bk)) top right/2px 12px,linear-gradient(var(--bk),var(--bk)) bottom left/12px 2px,linear-gradient(var(--bk),var(--bk)) bottom left/2px 12px,linear-gradient(var(--bk),var(--bk)) bottom right/12px 2px,linear-gradient(var(--bk),var(--bk)) bottom right/2px 12px,rgba(14,15,16,.9);background-repeat:no-repeat;box-shadow:0 0 0 1px rgba(242,194,48,.35),0 10px 30px rgba(0,0,0,.45);
+  animation:sl-t-glitch 6s steps(1) infinite}
+@keyframes sl-t-scanroll{to{background-position:0 30px,0 0}}
+@keyframes sl-t-glitch{0%,100%{opacity:1;transform:translate(-50%,-50%)}91%{opacity:.75;transform:translate(calc(-50% + 2px),-50%)}93%{opacity:1;transform:translate(-50%,-50%)}95%{opacity:.85;transform:translate(calc(-50% - 1px),-50%)}}
+/* product page: same panel, built as real elements by productPage() inside the main image */
+html body .sl-frame .slideshow-wrapper:has(.sl-arch){overflow:hidden!important}
+html body .sl-frame .slideshow-wrapper:has(.sl-arch) img{filter:grayscale(1) brightness(.62) contrast(1.1)}
+.sl-arch{position:absolute;inset:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(0deg,rgba(14,15,16,.38) 0 1px,transparent 1px 3px),linear-gradient(rgba(14,15,16,.18),rgba(14,15,16,.18));animation:sl-t-scanroll 4s linear infinite}
+.sl-arch-box{width:min(78%,460px);display:flex;flex-direction:column}
+.sl-arch-code{background:var(--sl-signal);color:var(--sl-ink);font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.12em;padding:6px 10px;align-self:stretch;white-space:nowrap;overflow:hidden}
+.sl-arch-panel{--bk:var(--sl-signal);background:linear-gradient(var(--bk),var(--bk)) top left/12px 2px,linear-gradient(var(--bk),var(--bk)) top left/2px 12px,linear-gradient(var(--bk),var(--bk)) top right/12px 2px,linear-gradient(var(--bk),var(--bk)) top right/2px 12px,linear-gradient(var(--bk),var(--bk)) bottom left/12px 2px,linear-gradient(var(--bk),var(--bk)) bottom left/2px 12px,linear-gradient(var(--bk),var(--bk)) bottom right/12px 2px,linear-gradient(var(--bk),var(--bk)) bottom right/2px 12px,rgba(14,15,16,.9);background-repeat:no-repeat;padding:20px 22px;box-shadow:0 0 0 1px rgba(242,194,48,.35),0 14px 40px rgba(0,0,0,.5);animation:sl-t-glitch2 6s steps(1) infinite}
+.sl-arch-panel b{display:block;font:400 clamp(24px,3.4vw,40px)/1 Michroma,sans-serif;letter-spacing:.14em;color:#F6F6F4}
+.sl-arch-panel b i{font-style:normal;color:var(--sl-signal);animation:sl-t-blink 1s steps(1) infinite}
+.sl-arch-panel small{display:block;margin-top:10px;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#9A9EA2}
+@keyframes sl-t-glitch2{0%,100%{opacity:1;transform:none}91%{opacity:.75;transform:translateX(2px)}93%{opacity:1;transform:none}95%{opacity:.85;transform:translateX(-1px)}}
+@media (prefers-reduced-motion:reduce){html body .sl-frame.sl-frame.sl-frame .grid-item:has(.badge-out-of-stock) .grid-item-image-wrapper-inner::after,.sl-arch,.sl-arch-panel,.sl-arch-panel b i{animation:none!important}html body .sl-frame.sl-frame.sl-frame :is(.grid-item,.grid-item:hover,.grid-item:focus-within):has(.badge-out-of-stock) .grid-item-image-wrapper-outer::before{animation:none!important}}
+/* Payhip's own "OUT OF STOCK" text is replaced by the ARCHIVED tag + panel */
+html body .sl-frame.sl-frame.sl-frame .grid-item .badge-out-of-stock{display:none!important}
+html body .sl-frame .out-of-stock-message{background:var(--sl-ink)!important;border-color:var(--sl-ink)!important;color:var(--sl-signal)!important;opacity:1!important;cursor:not-allowed}
+
+/* collection page tabs */
+html body .sl-frame .collection-tabs-wrapper ul{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:0;margin:0 0 24px}
+html body .sl-frame .collection-tabs-wrapper li{list-style:none;margin:0!important}
+html body .sl-frame .collection-tabs-wrapper .breadcrumb-separator,html body .sl-frame .collection-tabs-border{display:none}
+html body .sl-frame .collection-tabs-wrapper a{display:block;padding:12px 14px;border:1px solid var(--sl-edge);font:400 10px Michroma,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--sl-ink)!important}
+html body .sl-frame .collection-tabs-wrapper a.active,html body .sl-frame .collection-tabs-wrapper a:hover{background:var(--sl-ink);border-color:var(--sl-ink);color:var(--sl-paper)!important}
+
+/* ---------- product page ---------- */
+html body .sl-frame .font-section-product-name{font:700 clamp(32px,3.6vw,52px)/.92 'Chakra Petch',sans-serif!important;text-transform:uppercase;color:var(--sl-ink)!important;margin:0 0 18px!important}
+html body .sl-frame .font-section-product-name::after{content:'.';color:var(--sl-accent)}
+html body .sl-frame .product-details-wrapper::before{content:'SILLY\'S LAB · UNIT FILE';display:block;margin-bottom:12px;font:500 11px 'JetBrains Mono',monospace;color:var(--sl-muted);letter-spacing:.12em}
+html body .sl-frame .product-price,html body .sl-frame .font-section-product-price{font:700 44px 'Chakra Petch',sans-serif!important;color:var(--sl-ink)!important}
+html body .sl-frame .product-price-before-discount{font:400 16px Inter,sans-serif!important;color:#6B6F73!important;text-decoration:line-through}
+html body .sl-frame .on-sale-badge{display:inline-block!important;width:auto!important;align-self:flex-start;border-radius:0!important;background:var(--sl-accent)!important;color:#fff!important;font:500 11px 'JetBrains Mono',monospace!important;padding:4px 8px!important}
+html body .sl-frame .media-wrapper-outer{position:relative;border:1px solid var(--sl-edge);background:#ECEDEA}
+@media (min-width:900px){
+  html body .sl-frame .media-and-details-wrapper-outer{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:start}
+  html body .sl-frame .media-and-details-wrapper-outer>*{width:auto!important;max-width:none!important;margin:0!important}
+}
+html body .sl-frame .product-details-wrapper .btn-block{display:block;width:100%;margin-top:8px}
+html body .sl-frame .product-details-wrapper:has(.sl-specs) .product-meta-wrapper{display:none}  /* shown as the FILE row instead */
+html body .sl-frame .slideshow-thumbnail-navigation-item{border:1px solid var(--sl-edge)!important;border-radius:0!important}
+html body .sl-frame .slideshow-thumbnail-navigation-item.active{border:2px solid var(--sl-ink)!important}
+html body .sl-frame .product-description,html body .sl-frame .product-description *{font-family:Inter,system-ui,sans-serif;color:var(--sl-body)}
+html body .sl-frame .product-description{font-size:15px;line-height:1.65;border-top:2px solid var(--sl-ink);padding-top:18px;margin-top:18px}
+html body .sl-frame .product-meta-wrapper{font:500 11px 'JetBrains Mono',monospace!important;color:var(--sl-muted)!important;letter-spacing:.06em}
+html body .sl-frame .related-products-title{font:700 40px 'Chakra Petch',sans-serif!important;text-transform:uppercase;text-align:left!important;color:var(--sl-ink)!important}
+/* product page parts built by productPage() in the script, from each product's own title, file info and description */
+.sl-crumb{margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid var(--sl-line);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--sl-muted);text-align:left}
+.sl-crumb a{color:var(--sl-muted)!important;text-decoration:none}.sl-crumb a:hover{color:var(--sl-accent)!important}.sl-crumb span{color:var(--sl-ink)}
+html body .sl-frame .slideshow-block{position:relative}
+html body .sl-frame .slideshow-wrapper{position:relative}
+.sl-stock{position:absolute;top:14px;right:14px;left:auto;z-index:6;background:var(--sl-signal);color:var(--sl-ink);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;padding:4px 8px;pointer-events:none}
+.sl-stock.sl-arch-tag{background:var(--sl-ink);color:var(--sl-paper)}
+.sl-ptags{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 18px}
+.sl-ptags span{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--sl-edge);padding:4px 8px;color:var(--sl-body)}
+.sl-specs{border-top:2px solid var(--sl-ink);margin:16px 0 20px;text-align:left}
+.sl-specs div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--sl-line)}
+.sl-specs dt{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--sl-muted);margin:0}
+.sl-specs dd{font:600 14px Inter,system-ui,sans-serif;color:var(--sl-ink);margin:0;text-align:right}
+.sl-crbtn{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:14px 0 8px;min-height:44px;cursor:pointer;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--sl-ink)}
+.sl-cric{width:22px;height:22px;border:1px solid var(--sl-ink);display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s}
+.sl-cric svg{transition:transform .25s cubic-bezier(.6,0,.4,1)}
+.sl-crbtn:hover .sl-cric{background:var(--sl-ink);color:var(--sl-paper)}
+.sl-crbtn[aria-expanded="true"] .sl-cric svg{transform:rotate(45deg)}
+/* no outline when clicked; keyboard users still see focus, as the + box turning dark */
+html body .sl-crbtn:focus,html body .sl-crbtn:active{outline:none!important;box-shadow:none!important}
+.sl-crbtn:focus-visible .sl-cric{background:var(--sl-ink);color:var(--sl-paper)}
+html body .sl-frame .product-description.sl-desc{max-height:170px;overflow:hidden;position:relative;margin-top:0!important}
+html body .sl-frame .product-description.sl-desc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(246,246,244,0),var(--sl-paper));pointer-events:none}
+html body .sl-frame .product-description.sl-desc.sl-open{max-height:none}
+html body .sl-frame .product-description.sl-desc.sl-open::after{display:none}
+.sl-ask{display:block;margin-top:18px;padding:14px 0;border-top:1px solid var(--sl-line);border-bottom:1px solid var(--sl-line);font:400 10px Michroma,sans-serif;letter-spacing:.1em;color:var(--sl-ink)!important;text-decoration:none;text-align:left}
+.sl-ask:hover{color:var(--sl-accent)!important}
+.sl-secure{display:flex;align-items:center;gap:12px;margin-top:16px;font:500 10px/1.5 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--sl-muted);text-align:left}
+.sl-barcode{width:64px;height:22px;flex:0 0 auto;background-image:repeating-linear-gradient(90deg,#0E0F10 0 2px,transparent 2px 4px,#0E0F10 4px 5px,transparent 5px 8px,#0E0F10 8px 11px,transparent 11px 13px)}
+
+/* ---------- buttons everywhere (add to cart, buy now, checkout) ---------- */
+html body .btn{border-radius:0!important;font-family:Michroma,sans-serif!important;font-size:11px!important;letter-spacing:.12em!important;text-transform:uppercase;box-shadow:none!important}
+html body .btn-primary,html body .btn-primary:focus{background:var(--sl-accent)!important;border:1px solid var(--sl-accent)!important;color:#fff!important;padding-top:20px!important;padding-bottom:20px!important}
+html body .btn-primary:hover{background:var(--sl-ink)!important;border-color:var(--sl-ink)!important}
+html body .btn-secondary,html body .payhip-buy-button.btn-secondary{background:transparent!important;border:1px solid var(--sl-ink)!important;color:var(--sl-ink)!important;padding-top:19px!important;padding-bottom:19px!important}
+html body .btn-secondary:hover{background:var(--sl-ink)!important;color:var(--sl-paper)!important}
+/* ---------- collection pages (Avatars / Assets / All products): built by collectionPage() ---------- */
+/* hide Payhip's own grid + tabs on the page that has this block (this block shows the same products, styled) */
+body:has(.sl-coll) .section-wrapper[data-section-key="collection"]{display:none!important}
+html body .sl-coll{position:relative;overflow:hidden}
+.sl-coll .sl-c-hero{position:relative;padding:clamp(40px,6vw,72px) clamp(20px,4vw,56px) 28px;border-bottom:1px solid #D3D5D2}
+.sl-coll .sl-c-ghost{position:absolute;right:clamp(10px,4vw,56px);top:-18px;font:400 clamp(160px,22vw,300px)/1 Michroma,sans-serif;color:transparent;-webkit-text-stroke:1.5px #D2D4D0;pointer-events:none;animation:sl-c-float 9s ease-in-out infinite}
+.sl-coll .sl-c-kick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#5E6266}
+.sl-coll .sl-c-kick b{font-weight:500;background:#F2C230;color:#0E0F10;padding:5px 10px}
+.sl-coll .sl-c-count{color:#0E0F10}
+.sl-coll .sl-c-dot{color:#E3262E;display:inline-block;animation:sl-c-pulse 1.6s ease-in-out infinite}
+html body .sl-coll.sl-coll h1{position:relative;margin:18px 0 12px;font:700 clamp(52px,8vw,112px)/.86 'Chakra Petch',sans-serif;text-transform:uppercase;color:#0E0F10;letter-spacing:-.01em}
+.sl-coll h1 .sl-c-title{color:#0E0F10}.sl-coll h1 .sl-c-title+span{color:#E3262E}
+html body .sl-coll.sl-coll .sl-c-sub{position:relative;margin:0;max-width:520px;font:400 17px/1.6 Inter,sans-serif;color:#4C5054}
+.sl-coll .sl-c-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:18px clamp(18px,3vw,32px);border-bottom:1px solid #D3D5D2}
+.sl-coll .sl-c-tabs,.sl-coll .sl-c-filters{display:flex;flex-wrap:wrap;gap:6px}
+.sl-coll .sl-c-tabs a,.sl-coll .sl-c-filters button{font:400 10px Michroma,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:12px 14px;min-height:40px;border:1px solid #C9CBC7;background:#F6F6F4;color:#0E0F10;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.sl-coll .sl-c-tabs a[aria-current="page"],.sl-coll .sl-c-tabs a:hover,.sl-coll .sl-c-filters button[aria-pressed="true"],.sl-coll .sl-c-filters button:hover{background:#0E0F10;border-color:#0E0F10;color:#F6F6F4!important}
+.sl-coll .sl-c-filters button:focus-visible,.sl-coll .sl-c-tabs a:focus-visible{outline:2px solid #E3262E;outline-offset:2px}
+html body .sl-frame.sl-frame.sl-frame .sl-coll .grid-list.sl-c-grid{display:grid!important;gap:16px!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;padding:26px clamp(18px,3vw,32px) 48px;margin:0}
+@media (min-width:1100px){html body .sl-frame.sl-frame.sl-frame .sl-coll .grid-list.sl-c-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:600px){html body .sl-frame.sl-frame.sl-frame .sl-coll .grid-list.sl-c-grid{grid-template-columns:1fr!important}}
+html body .sl-coll .sl-c-grid img{opacity:1!important}
+.sl-coll .sl-c-grid .grid-item{animation:sl-c-in .5s cubic-bezier(.2,.9,.25,1) both}
+.sl-coll .sl-c-grid .grid-item[hidden]{display:none!important}
+.sl-coll .sl-c-msg{padding:0 clamp(18px,3vw,32px) 48px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#5E6266}
+@keyframes sl-c-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes sl-c-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes sl-c-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sl-coll *{animation:none!important}}
+</style>
+<script>
+(function(){
+  // shortcut: Payhip's class names (grid-item, js-header-cart-button, ...) are what this hooks into; if Payhip renames them, update the selectors here.
+  var D='https://discord.gg/c8ybfZR9cD', IG='https://instagram.com/sillys.lab/', HOME='https://sillyslab.com';
+  var LOGO='M484,335.57l57.58,56.91c3.07,3.03,4.88,6.850,4.51,11.43l-6.64,80.91c-.52,6.29-5.76,11.75-12.32,11.82l-101.79,1.06c-4.43.05-8.72-1.09-11.67-4.26l-28.04-30.2L107.14,181.12l-60.98-61.03c-4.4-4.4-3.99-11.39-.89-16.36L105.87,6.56C108.33,2.63,112.65-.01,117.27,0l68.09.17,138.31.28,139.56.28,98.01.15c4.88,0,9.18,3.17,11.070,6.53,2.59,4.58,2.41,9.6-.34,14.27l-64.48,109.23c-2.45,4.15-7.7,5.2-12.35,5.24l-179.77,1.5c-5.020.04-8.76,3.29-10.68,6.48-2.35,3.92-3.18,10.44.43,14.03l96.14,95.68,82.74,81.74Z';
+  var FOOT='M204.42,497.83l-195.87-.14c-6.79,0-10.15-9.89-7.81-15.55l42.52-102.36c3.6-8.67,12.93-18.65,23.09-18.66l193.82-.19c7.12,0,11.31,9.1,8.59,15.67l-42.06,101.52c-4.08,9.86-11.56,16.49-22.29,19.71Z';
+  function nb(cls,href,label){return '<a class="nb '+cls+'" href="'+href+'"><span class="fly"><span class="sq"><span class="fill"></span></span><span class="lbl"><span class="nm">'+label+'</span></span></span></a>';}
+  var HDR='<header class="sl-hdr"><div class="sl-hdr-top"><a href="'+HOME+'">SILLY\'S LAB · AVATAR SYSTEMS</a><div class="sl-hdr-acts">'+
+    '<a class="sl-dc" href="'+D+'" target="_blank" rel="noopener">DISCORD ↗</a>'+
+    '<button class="sl-ico sl-search" aria-label="Search"><svg width="16" height="16" viewBox="0 0 18 19" aria-hidden="true"><circle cx="7.7" cy="7.7" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12.3 12.6l4.6 4.7" stroke="currentColor" stroke-width="1.6"></path></svg></button>'+
+    '<button class="sl-cart" aria-label="Cart">0</button></div></div>'+
+    '<nav aria-label="Main" class="snav"><div class="stage"><button class="slogo" aria-expanded="false" aria-label="Silly\'s Lab, open menu">'+
+    '<svg width="160" height="138.73" viewBox="0 0 574.15 497.83" aria-hidden="true"><defs>'+
+    '<clipPath id="slBarRegion" clipPathUnits="userSpaceOnUse"><polygon points="424,-50 800,-50 800,158 301,158"></polygon></clipPath>'+
+    '<clipPath id="slBladeRegion" clipPathUnits="userSpaceOnUse"><polygon points="-60,-50 432,-50 309,158 800,158 800,560 -60,560"></polygon></clipPath>'+
+    '<clipPath id="slBarClip" clipPathUnits="userSpaceOnUse"><polygon class="cbar" points="-100,-50 619.5,-50 471.9,200 -100,200"></polygon></clipPath>'+
+    '<clipPath id="slTrimClip" clipPathUnits="userSpaceOnUse"><polygon class="ctrim" points="-2000,-50 19,-50 621.1,560 -2000,560"></polygon></clipPath>'+
+    '<clipPath id="slBladeClip" clipPathUnits="userSpaceOnUse"><rect class="cblade" x="-60" y="-5" width="700" height="560"></rect></clipPath></defs>'+
+    '<g class="spiece"><g clip-path="url(#slTrimClip)"><g clip-path="url(#slBladeClip)"><path d="'+LOGO+'" fill="#0E0F10" clip-path="url(#slBladeRegion)"></path></g></g>'+
+    '<g clip-path="url(#slBarClip)"><path d="'+LOGO+'" fill="#0E0F10" clip-path="url(#slBarRegion)"></path></g><path d="'+FOOT+'" fill="#0E0F10"></path></g></svg></button>'+
+    '<div class="srow">'+nb('sl n1',HOME,'STORE')+nb('sl n2',HOME+'/collection/avatars','AVATARS')+nb('sr n3',HOME+'/collection/assets','ASSETS')+nb('sr n4',HOME+'/eula','EULA')+'</div>'+
+    '<span class="shint">HOVER / TAP TO OPEN</span></div></nav></header>';
+  var FTR='<footer class="sl-ftr"><div class="sl-stripes sl-ftr-bg" aria-hidden="true"></div><div class="sl-ftr-in"><div style="display:flex;flex-direction:column;gap:6px">'+
+    '<span class="sl-ftr-t">JOIN THE LAB</span><span class="sl-ftr-s">Questions, custom requests and upload help on Discord.</span></div>'+
+    '<div class="sl-ftr-l"><a href="'+D+'" target="_blank" rel="noopener">DISCORD ↗</a><a href="'+IG+'" target="_blank" rel="noopener">INSTAGRAM</a><a href="'+HOME+'/eula">EULA</a></div></div></footer>';
+
+  function build(){
+    var main=document.querySelector('.content-main-wrapper');
+    if(!main||document.querySelector('.sl-frame'))return;
+    var shell=document.createElement('div');shell.className='sl-shell';
+    shell.innerHTML='<div class="sl-frame"><div class="sl-hdr-slot">'+HDR+'</div></div>';
+    main.parentNode.insertBefore(shell,main);
+    var frame=shell.querySelector('.sl-frame');
+    frame.appendChild(main);
+    frame.insertAdjacentHTML('beforeend',FTR);
+
+    // logo menu: tap to open on touch screens, collapses into a bar on scroll
+    var nav=frame.querySelector('.snav'),logo=nav.querySelector('.slogo'),open=false,sc=false,ticking=false;
+    var slot=frame.querySelector('.sl-hdr-slot'),hdrEl=frame.querySelector('.sl-hdr');
+    // reserve the header's full (expanded) height so the page never moves when it collapses
+    function reserve(){var was=nav.classList.contains('scrolled');nav.classList.remove('scrolled');slot.style.height=hdrEl.offsetHeight+'px';nav.classList.toggle('scrolled',was);}
+    function sync(){
+      var y=window.scrollY||0;
+      if(y>80)sc=true;else if(y<20)sc=false;   // gap between the two thresholds stops flicker at the edge
+      nav.classList.toggle('scrolled',sc);nav.classList.toggle('tapped',open);nav.classList.toggle('open',open||sc);logo.setAttribute('aria-expanded',String(open));
+    }
+    logo.addEventListener('click',function(){if(window.matchMedia('(hover: none)').matches){open=!open;sync();}});
+    nav.addEventListener('mouseleave',function(){if(open){open=false;sync();}});
+    window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;sync();});}},{passive:true});
+    window.addEventListener('resize',reserve);
+    reserve();sync();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(reserve);
+
+    // cart + search: our buttons drive Payhip's real (hidden) ones, so the cart drawer and count stay Payhip's
+    function nat(sel){var all=document.querySelectorAll('#header '+sel);for(var i=0;i<all.length;i++){if(all[i].offsetParent!==null||i===all.length-1)return all[i];}return null;}
+    var cartBtn=frame.querySelector('.sl-cart');
+    cartBtn.addEventListener('click',function(){var b=nat('.js-header-cart-button button, .js-header-cart-button');if(b)b.click();});
+    frame.querySelector('.sl-search').addEventListener('click',function(){var b=nat('.js-live-search-button-search');if(b)b.click();});
+    function count(){var c=document.querySelector('#header .js-header-cart-item-count');var n=c?(parseInt(c.textContent,10)||0):0;cartBtn.textContent=n;cartBtn.setAttribute('aria-label','Cart, '+n+' item'+(n===1?'':'s'));}
+    var hdr=document.getElementById('header');if(hdr)new MutationObserver(count).observe(hdr,{subtree:true,childList:true,characterData:true});count();
+
+    // number product cards: UNIT 01, 02 ... per grid
+    document.querySelectorAll('.grid-list').forEach(function(g){g.querySelectorAll('.grid-item .name').forEach(function(n,i){n.setAttribute('data-sl-unit',(i<9?'0':'')+(i+1));});});
+
+    // live unit counts for the "Choose a bay" cards: <span data-sl-count="avatars">
+    document.querySelectorAll('[data-sl-count]').forEach(function(el){
+      fetch(HOME+'/collection/'+el.getAttribute('data-sl-count')).then(function(r){return r.text();}).then(function(t){
+        var n=new DOMParser().parseFromString(t,'text/html').querySelectorAll('.grid-item').length;
+        el.textContent=(n<10?'0':'')+n+(n===1?' UNIT':' UNITS');
+      }).catch(function(){});
+    });
+
+    productPage();
+    collectionPage();
+  }
+
+  // Product page: short name + spec table from the Payhip title, collapsible description, Discord link, checkout note.
+  // Works for every product automatically, e.g. "Splash Tina ( PC | Advanced Face Tracking | Limb Scaler" ->
+  // name "Splash Tina", PLATFORM PC, FACE TRACKING Advanced, LIMB SCALER Included.
+  // "Name ( PC | Advanced Face Tracking | Limb Scaler )" -> {name, tags, rows}; anything it doesn't recognise goes to EXTRAS
+  function parseTitle(full){
+    var cut=full.search(/[(\[|]/);
+    var name=(cut>0?full.slice(0,cut):full).replace(/[\s|\-–]+$/,'').trim()||full;
+    var tags=cut>0?full.slice(cut).split(/[()\[\]|]+/).map(function(t){return t.trim();}).filter(Boolean):[];
+    var rows=[],used={},plat=[];
+    tags.forEach(function(t,i){if(/\bpc\b|quest|opti/i.test(t))used[i]=1;});
+    if(/\bpc\b/i.test(full))plat.push('PC');      // whole title: some names carry it, e.g. "Nikky PC & Quest"
+    if(/quest/i.test(full))plat.push('Quest');
+    if(plat.length)rows.push(['PLATFORM',plat.filter(function(x,i){return plat.indexOf(x)===i;}).join(' + ')]);
+    tags.forEach(function(t,i){var l=t.toLowerCase();
+      if(/face\s*tracking|facetracking|\bft\b/.test(l)){rows.push(['FACE TRACKING',/adv/.test(l)?'Advanced':(/basic/.test(l)?'Basic':'Included')]);used[i]=1;}
+      if(/limb/.test(l)){rows.push(['LIMB SCALER','Included']);used[i]=1;}
+      if(/archived/.test(l))used[i]=1;});
+    var extra=tags.filter(function(t,i){return !used[i];});
+    if(extra.length)rows.push(['EXTRAS',extra.join(' · ')]);
+    return {name:name,tags:tags,rows:rows};
+  }
+  // Collection pages (/collection/avatars, /assets, /products, and any new one): header, tabs, filters and every product, live.
+  function collectionPage(){
+    if(!/^\/collection\/[^\/?#]+/.test(location.pathname)||document.querySelector('.sl-coll'))return;
+    var nat=document.querySelector('.section-wrapper[data-section-key="collection"]');if(!nat)return;
+    nat.insertAdjacentHTML('beforebegin',"<div class=\"sl-blk sl-coll\" data-sl-collection=\"\">\n<section class=\"sl-c-hero\">\n  <span class=\"sl-c-ghost\" aria-hidden=\"true\">A</span>\n  <div class=\"sl-c-kick\"><b>COLLECTION</b><span><span class=\"sl-c-dot\">\u25cf</span> <span class=\"sl-c-count\">\u2014 UNITS</span> ONLINE</span></div>\n  <h1><span class=\"sl-c-title\">AVATARS</span><span>.</span></h1>\n  <p class=\"sl-c-sub\">Full, ready-to-upload VRChat avatars.</p>\n</section>\n<div class=\"sl-c-bar\">\n  <nav class=\"sl-c-tabs\" aria-label=\"Collections\">\n    <a href=\"/collection/products\" data-c=\"products\">ALL UNITS</a>\n    <a href=\"/collection/avatars\" data-c=\"avatars\">AVATARS</a>\n    <a href=\"/collection/assets\" data-c=\"assets\">ASSETS</a>\n  </nav>\n  <div class=\"sl-c-filters\" role=\"group\" aria-label=\"Filter\">\n    <button type=\"button\" data-f=\"all\" aria-pressed=\"true\">ALL</button>\n    <button type=\"button\" data-f=\"sale\" aria-pressed=\"false\">ON SALE</button>\n    <button type=\"button\" data-f=\"quest\" aria-pressed=\"false\">QUEST</button>\n  </div>\n</div>\n<div class=\"grid-list sl-c-grid\" aria-live=\"polite\"></div>\n<p class=\"sl-c-msg\" hidden></p>\n</div>");
+    // shortcut: reads Payhip's collection page markup ('.grid-item', '.badge-on-sale'); update here if Payhip changes it.
+    var root=document.querySelector('.sl-coll');if(!root)return;
+    var INFO={avatars:['AVATARS','Full, ready-to-upload VRChat avatars.','A'],assets:['ASSETS','Pets, props and add-ons for your avatar.','B'],products:['ALL UNITS','Every avatar and asset in the lab.','∗']};
+    var m=location.pathname.match(/\/collection\/([^\/?#]+)/);
+    var slug=(root.getAttribute('data-sl-collection')||(m&&m[1])||'avatars').toLowerCase();
+    var info=INFO[slug]||[slug.replace(/-/g,' ').toUpperCase(),'',slug.charAt(0).toUpperCase()];
+    root.querySelector('.sl-c-title').textContent=info[0];
+    root.querySelector('.sl-c-sub').textContent=info[1];root.querySelector('.sl-c-sub').hidden=!info[1];
+    root.querySelector('.sl-c-ghost').textContent=info[2];
+    root.querySelectorAll('.sl-c-tabs a').forEach(function(a){if(a.getAttribute('data-c')===slug)a.setAttribute('aria-current','page');});
+    if(slug==='assets'){var q=root.querySelector('[data-f="quest"]');if(q)q.remove();}   // Quest filter only makes sense for avatars
+    var grid=root.querySelector('.sl-c-grid'),msg=root.querySelector('.sl-c-msg'),count=root.querySelector('.sl-c-count');
+  
+    function show(items){
+      if(!items.length){msg.textContent='No units here yet.';msg.hidden=false;}
+      items.forEach(function(it,i){
+        it=it.cloneNode(true);
+        it.querySelectorAll('img').forEach(function(im){var s=im.getAttribute('data-src');if(s)im.setAttribute('src',s);im.setAttribute('loading','lazy');im.classList.add('loaded');});
+        it.querySelectorAll('noscript').forEach(function(x){x.remove();});
+        var name=it.querySelector('.name');if(name)name.setAttribute('data-sl-unit',(i<9?'0':'')+(i+1));
+        it.setAttribute('data-sale',it.querySelector('.badge-on-sale')?'1':'0');
+        it.setAttribute('data-quest',/quest/i.test(it.textContent)?'1':'0');
+        it.style.animationDelay=Math.min(i,12)*60+'ms';
+        grid.appendChild(it);
+      });
+      count.textContent=(items.length<10?'0':'')+items.length+(items.length===1?' UNIT':' UNITS');
+    }
+    // on the collection page itself, use the products Payhip already put on the page; elsewhere, load them
+    var here=document.querySelector('.section-wrapper[data-section-key="collection"] .grid-list');
+    if(here&&m&&m[1].toLowerCase()===slug)show([].slice.call(here.querySelectorAll('.grid-item')));
+    else fetch('/collection/'+slug,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw r.status;return r.text();})
+      .then(function(t){show([].slice.call(new DOMParser().parseFromString(t,'text/html').querySelectorAll('.grid-item')));})
+      .catch(function(){msg.innerHTML='Couldn\'t load units. <a href="/collection/'+slug+'">Open the collection →</a>';msg.hidden=false;});
+  
+    root.querySelectorAll('.sl-c-filters button').forEach(function(b){b.addEventListener('click',function(){
+      var f=b.getAttribute('data-f');
+      root.querySelectorAll('.sl-c-filters button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+      grid.querySelectorAll('.grid-item').forEach(function(it){it.hidden=!(f==='all'||it.getAttribute('data-'+f)==='1');});
+    });});
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&','<':'<','>':'>','"':'"'}[c];});}
+  function productPage(){
+    var det=document.querySelector('.product-details-wrapper');
+    if(!det||det.getAttribute('data-sl-done'))return;
+    det.setAttribute('data-sl-done','1');
+    var h1=det.querySelector('.font-section-product-name');if(!h1)return;
+    var full=h1.textContent.replace(/\s+/g,' ').trim();
+    var p=parseTitle(full),name=p.name,tags=p.tags,rows=p.rows;
+    h1.textContent=name;h1.setAttribute('title',full);
+    var meta=det.querySelector('.product-meta-message');
+    if(meta)rows.push(['FILE',meta.textContent.replace(/\s+/g,' ').trim().replace(/^you will get an?\s*/i,'').replace(/\s*files?\s*$/i,'').trim()]);
+    rows.push(['DELIVERY','Instant download']);
+    var archived=/archived/i.test(full)||!!det.querySelector('.out-of-stock-message');   // out of stock = archived
+
+    if(tags.length)h1.insertAdjacentHTML('afterend','<div class="sl-ptags">'+tags.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div>');
+    var price=det.querySelector('.product-price');
+    if(price)price.insertAdjacentHTML('afterend','<dl class="sl-specs">'+rows.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd></div>';}).join('')+'</dl>');
+
+    var desc=det.querySelector('.product-description');
+    if(desc&&desc.textContent.trim()){
+      desc.classList.add('sl-desc');desc.id=desc.id||'sl-desc';
+      desc.insertAdjacentHTML('beforebegin','<button type="button" class="sl-crbtn" aria-expanded="false" aria-controls="'+desc.id+'"><span class="sl-cric"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0v10M0 5h10" stroke="currentColor" stroke-width="1.5"></path></svg></span><span>FULL DESCRIPTION & CREDITS</span></button>');
+      var btn=desc.previousElementSibling;
+      btn.addEventListener('click',function(){var on=desc.classList.toggle('sl-open');btn.setAttribute('aria-expanded',String(on));});
+    }
+    var after=det.querySelector('.product-meta-wrapper')||desc||det.querySelector('.payhip-buy-button');
+    if(after)after.insertAdjacentHTML('afterend','<a class="sl-ask" href="'+D+'" target="_blank" rel="noopener">QUESTIONS? ASK ON DISCORD ↗</a><div class="sl-secure"><span class="sl-barcode" aria-hidden="true"></span><span>SECURE CHECKOUT VIA PAYHIP<br>CARD · PAYPAL</span></div>');
+
+    var wrap=document.querySelector('.media-and-details-wrapper-outer');
+    if(wrap)wrap.insertAdjacentHTML('beforebegin','<nav class="sl-crumb" aria-label="Breadcrumb"><a href="'+HOME+'">STORE</a> / <a href="'+HOME+'/collection/products">ALL UNITS</a> / <span>'+esc(name.toUpperCase())+'</span></nav>');
+    // on the main image itself (not the slideshow block, which also holds the thumbnail strip)
+    var media=document.querySelector('.media-wrapper-outer .slideshow-wrapper')||document.querySelector('.media-wrapper-outer .slideshow-block');
+    if(media)media.insertAdjacentHTML('afterbegin','<span class="sl-stock'+(archived?' sl-arch-tag':'')+'">'+(archived?'◼ ARCHIVED':'IN STOCK')+'</span>'+
+      (archived?'<div class="sl-arch" aria-hidden="true"><div class="sl-arch-box"><span class="sl-arch-code">SYS.STATUS // 0x0A · UNIT OFFLINE</span><div class="sl-arch-panel"><b>ARCHIVED<i>_</i></b><small>NO LONGER AVAILABLE · KEPT ON FILE</small></div></div></div>':''));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
